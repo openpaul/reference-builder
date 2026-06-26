@@ -1,0 +1,13 @@
+executor: local
+jobs: 4
+use-conda: true
+use-singularity: true
+latency-wait: 30
+keep-going: true
+rerun-incomplete: true
+retries: 0
+singularity-args: "-B /scicore/home/proebste/saary0000/:/scicore/home/proebste/saary0000/ -B /scicore/home/proebste/GROUP:/scicore/home/proebste/GROUP -B /scicore/projects/openbis/:/scicore/projects/openbis/"
+default-resources:
+  mem_mb: 4000
+  time: "0-00:30:00"
+  qos: "6hours"

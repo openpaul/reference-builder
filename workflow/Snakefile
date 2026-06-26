@@ -1,0 +1,19 @@
+import polars as pl
+import glob
+import re
+
+configfile: "config.yaml"
+
+samples = pl.read_csv(config["samples"])
+
+include: "rules/tc_ki.smk"
+include: "rules/ig_airr.smk"
+include: "rules/igblast_mk_db.smk"
+include: "rules/container_build.smk"
+
+rule all:
+    input:
+        rules.igblast_env_manifest.output,
+        rules.build_immcantation_sif.output,
+        rules.build_dandelion_sif.output
+        
