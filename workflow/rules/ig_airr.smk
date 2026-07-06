@@ -150,3 +150,21 @@ rule ig_airr_functional:
             --aux {input.IGL_AUX} \
             --output {output.IGL_AUX}
         """
+
+
+rule build_clean_ig_c:
+    input:
+        IGH_C=rules.ig_airr_functional.output.IGH_C,
+        SANDBOX="results/containers/sc-dandelion_base_sandbox",
+    output:
+        IG_C="results/ig_airr/functional/Homo_sapiens_IG_C_clean.fasta",
+    localrule: True
+    shell:
+        """
+        set -euo pipefail
+
+        python workflow/scripts/build_ig_constant_reference.py \
+            --custom-ighc {input.IGH_C} \
+            --imgt-igc {input.SANDBOX}/share/database/igblast/fasta/imgt_human_ig_c.fasta \
+            --output {output.IG_C}
+        """

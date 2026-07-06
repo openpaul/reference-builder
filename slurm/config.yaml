@@ -18,7 +18,52 @@ set-resources:
     time: "1-00:00:00"
     #disk_mb: 10000
     qos: "1day"
+  igblast_make_databases:
+    mem_mb: 32000
+    time: "1-00:00:00"
+    #disk_mb: 10000
+    qos: "1day"
+  dandelion_preprocess:
+    mem_mb: 64000
+    time: "1-00:00:00"
+    qos: "1day"
+  cellranger_bcr_result:
+    mem_mb: 8000
+    time: "0-00:30:00"
+    qos: "6hours"
+  cellranger_gex_result:
+    mem_mb: 8000
+    time: "0-00:30:00"
+    qos: "6hours"
+  cellranger_multi:
+    time: "12:00:00"
+    disk_mb: 10000
+    qos: "1day"
+  cellranger_multi_config:
+    mem_mb: 8000
+    time: "0-00:30:00"
+    qos: "6hours"
+  cellranger_tcrab_result:
+    mem_mb: 8000
+    time: "0-00:30:00"
+    qos: "6hours"
+  cellranger_tcrgd_result:
+    mem_mb: 8000
+    time: "0-00:30:00"
+    qos: "6hours"
 
 set-threads:
   ig_airr_functional: 2
+  igblast_make_databases: 4
+  cellranger_bcr_result: 2
+  cellranger_gex_result: 4
+  cellranger_multi: 32
+  cellranger_multi_config: 1
+  cellranger_tcrab_result: 2
+  cellranger_tcrgd_result: 2
+  dandelion_check_contigs: 1
+  dandelion_combine_runs: 1
+  dandelion_h5ddl: 1
+  dandelion_preparation: 8
+  dandelion_preprocess: 8
   
