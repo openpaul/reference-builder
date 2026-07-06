@@ -1,0 +1,10 @@
+[gene-expression]
+reference,GEXREFERENCE
+create-bam,true
+
+[vdj]
+reference,VDJREFERENCE
+GDENRICHMENT
+
+[libraries]
+fastq_id,fastqs,feature_types
