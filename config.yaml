@@ -1,17 +1,6 @@
-samples: "samples.csv"
-threads: 4
-
-references:
-  cellranger_vdj: "/scicore/home/proebste/GROUP/references/10x/refdata-cellranger-vdj-GRCh38-alts-ensembl-7.1.0"
-  cellranger_gex: "/scicore/home/proebste/GROUP/references/10x/refdata-gex-GRCh38-2024-A"
-primer:
-  TCRgd: "resources/TRGD_primers.txt"
-gex_vdj_combined: False
 urls:
   tcr_karolinska: "https://gkhlab.gitlab.io/tcr/sequences/"
   ig_airr: "https://ogrdb.airr-community.org/api_v2/"
 
 containers:
-  cellranger: "docker://quay.io/nf-core/cellranger:9.0.1"
-  dandelion: "library://kt16/default/sc-dandelion:0.5.4"
   immcantation: "docker://immcantation/suite:4.6.0"

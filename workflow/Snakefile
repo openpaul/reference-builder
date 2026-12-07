@@ -1,86 +1,13 @@
-import polars as pl
-import glob
-import re
-
 configfile: "config.yaml"
 
-
-samples_df = pl.read_csv(
-    config["samples"], infer_schema=False
-)  # infer schmema is flase so all is strings
-REQUIRED_COLUMNS = ["patient", "tissue", "assay", "R1", "R2"]
-OPTIONAL_COLUMNS = ["subject"]
-if not all(col in samples_df.columns for col in REQUIRED_COLUMNS):
-    missing = [col for col in REQUIRED_COLUMNS if col not in samples_df.columns]
-    raise ValueError(
-        f"The `{config['samples']}` file is missing required columns. Required columns are: {REQUIRED_COLUMNS}. Missing columns: {missing}"
-    )
-
-samples = (
-    samples_df.sort(["patient", "tissue", "assay"])
-    .with_columns(
-        [
-            pl.col("patient")
-            .rank("ordinal")
-            .over(["patient", "tissue", "assay"])
-            .alias("replicate")
-        ]
-    )
-    .with_columns(
-        [pl.col(c).str.to_uppercase() for c in ["patient", "assay", "tissue"]]
-    )
-    .unique()
-    # make assay TCR to TCRAB
-    .with_columns(pl.col("assay").replace({"TCR": "TCRAB"}))
-)
-# if subject column is missing use the patient column
-if "subject" not in samples.columns:
-    samples = samples.with_columns(pl.col("patient").alias("subject"))
-
-# ensure all assays are corect
-allowed_assays = ["GEX", "BCR", "TCRAB", "TCRGD"]
-if not samples["assay"].is_in(allowed_assays).all():
-    invalid = samples.filter(~pl.col("assay").is_in(allowed_assays))
-    raise ValueError(
-        f"Invalid assay types found in samples.csv. Allowed types are {allowed_assays}. Invalid entries:\n{invalid}"
-    )
-
-# Ensure subjects are unique per patient
-if "subject" in samples.columns:
-    subject_df = samples.with_columns(
-        pl.col("subject").n_unique().over("patient").alias("subject_per_patient")
-    )
-    invalid_subjects = subject_df.filter(pl.col("subject_per_patient") > 1)
-    if invalid_subjects.height > 0:
-        raise ValueError(
-            f"Each patient should be assigned to one subject. The following patients have multiple subject IDs:\n{invalid_subjects.select(['patient', 'subject']).unique()}"
-        )
-all_tisssues = samples["tissue"].unique().to_list()
-# remove -1 -2 suffixes from tissue names
-all_tissues = [x.split("-")[0] for x in all_tisssues]
-
-gex_samples = samples.filter(pl.col("assay").str.to_uppercase() == "GEX")
-bcr_samples = samples.filter(pl.col("assay").str.to_uppercase() == "BCR")
-tcr_samples = samples.filter(pl.col("assay").str.to_uppercase() == "TCRAB")
-tcrgd_samples = samples.filter(pl.col("assay").str.to_uppercase() == "TCRGD")
-
-assay_specific_samples = {
-    "GEX": gex_samples,
-    "BCR": bcr_samples,
-    "TCRAB": tcr_samples,
-    "TCRGD": tcrgd_samples,
-}
-
-contig_samples = pl.concat([bcr_samples, tcr_samples, tcrgd_samples])
 
 include: "rules/tc_ki.smk"
 include: "rules/ig_airr.smk"
 include: "rules/igblast_mk_db.smk"
 include: "rules/container_build.smk"
-include: "rules/dandelion.smk"
-include: "rules/cellranger.smk"
+
 
 rule all:
     input:
         rules.build_immcantation_airr_sif.output,
-        rules.build_dandelion_airr_sif.output
+        rules.build_dandelion_airr_sif.output,
