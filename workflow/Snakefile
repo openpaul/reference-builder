@@ -4,6 +4,7 @@ configfile: "config.yaml"
 include: "rules/tc_ki.smk"
 include: "rules/ig_airr.smk"
 include: "rules/igblast_mk_db.smk"
+include: "rules/mixcr_library.smk"
 include: "rules/container_build.smk"
 
 
@@ -11,3 +12,4 @@ rule all:
     input:
         rules.build_immcantation_airr_sif.output,
         rules.build_dandelion_airr_sif.output,
+        rules.build_mixcr_airr_sif.output,

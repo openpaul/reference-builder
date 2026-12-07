@@ -18,9 +18,15 @@ results/igblast_reference /reference/airr
 %post
 mkdir -p /reference/airr
 
+%environment
+# igblastn finds internal_data/ and optional_file/ under IGDATA
+export IGDATA=/reference/airr/igblast
+export AIRR_IGBLAST_DB=/reference/airr/igblast/database
+export AIRR_GERMLINES=/reference/airr/germlines/imgt/human/vdj
+
 %labels
 Author AIRR Reference Workflow
-Description Immcantation suite with AIRR IGBlast reference at /reference/airr
+Description Immcantation suite (igblastn, AssignGenes.py, MakeDb.py) with AIRR IGBlast reference at /reference/airr
 EOF
         """
 
@@ -32,6 +38,55 @@ rule build_immcantation_airr_sif:
         "results/containers/immcantation_suite_4.6.0_airr.sif"
     log:
         "logs/build_immcantation_airr_sif.log"
+    localrule: True
+    shell:
+        """
+        set -euo pipefail
+        mkdir -p results/containers logs
+        apptainer build --fakeroot {output} {input.DEF} > {log} 2>&1
+        """
+
+
+rule write_mixcr_airr_def:
+    input:
+        rules.mixcr_build_library.output.JSON,
+        rules.mixcr_build_library.output.FASTA,
+    output:
+        "results/containers/mixcr_airr.def"
+    params:
+        source=config["containers"]["mixcr"].removeprefix("docker://"),
+    localrule: True
+    shell:
+        """
+        set -euo pipefail
+        mkdir -p results/containers
+        cat > {output} << EOF
+Bootstrap: docker
+From: {params.source}
+
+%files
+results/mixcr_reference /reference/mixcr
+
+%post
+mkdir -p /reference/mixcr
+
+%environment
+export MIXCR_AIRR_LIBRARY=/reference/mixcr/airr.json
+
+%labels
+Author AIRR Reference Workflow
+Description MiXCR with AIRR functional IG+TCR library at /reference/mixcr/airr.json
+EOF
+        """
+
+
+rule build_mixcr_airr_sif:
+    input:
+        DEF=rules.write_mixcr_airr_def.output,
+    output:
+        "results/containers/mixcr_airr.sif"
+    log:
+        "logs/build_mixcr_airr_sif.log"
     localrule: True
     shell:
         """

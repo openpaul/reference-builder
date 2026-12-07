@@ -4,3 +4,4 @@ urls:
 
 containers:
   immcantation: "docker://immcantation/suite:4.6.0"
+  mixcr: "docker://milaboratory/mixcr:3.0.13"
